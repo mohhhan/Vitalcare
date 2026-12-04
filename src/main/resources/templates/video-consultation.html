@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Consultation Demo | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1>Video Consultation Room (Academic Demonstration)</h1>
+                <p>Interface preview for tele-consultation workflow.</p>
+            </div>
+            <a th:href="@{/doctors}" class="btn btn-secondary">Back to Doctors</a>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>Academic Demo Notice:</strong> Live WebRTC video/audio streaming requires client-side JavaScript and a media signaling server.
+            In accordance with the Java-only Programming Paradigms requirement, this screen demonstrates the consultation interface without pretending a live video call is connected.
+        </div>
+
+        <div class="video-stage">
+            <div class="doctor-avatar" style="margin:0 auto 14px; width:72px; height:72px; font-size:24px;" th:text="${doctor.avatarInitials}">SK</div>
+            <h2 th:text="${doctor.fullName}">Dr. Sneha Kapoor</h2>
+            <p style="color:#94a3b8; margin:6px 0 18px;" th:text="${doctor.specialization} + ' • ' + ${doctor.experienceYears} + ' years experience'">Cardiologist</p>
+            <span class="badge badge-amber">Demonstration Preview — No Active Media Stream</span>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Patient Session Details</h3>
+            <p style="font-size:14px; color:var(--slate);">
+                <strong>Patient:</strong> <span th:text="${patient.fullName}">Patient</span> |
+                <strong>Blood Group:</strong> <span th:text="${patient.bloodGroup}">O+</span> |
+                <strong>Conditions:</strong> <span th:text="${patient.medicalConditions}">None</span>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

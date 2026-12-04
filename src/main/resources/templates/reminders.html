@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Reminders | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1>Smart Medicine Reminders</h1>
+                <p>Schedule daily doses, track Taken/Pending status, and filter your active medications.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="alert alert-info">
+            <strong>Note on Browser Notifications:</strong> Automatic operating-system/browser pop-up notifications require client-side JavaScript (Web Notifications API).
+            Because this academic project strictly avoids JavaScript for application functionality, reminders are managed and tracked server-side in MySQL.
+        </div>
+
+        <!-- Add or Edit Reminder Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" th:text="${editingReminder != null} ? 'Edit Medicine Reminder' : 'Add New Medicine Reminder'">Add New Medicine Reminder</h2>
+                <a th:if="${editingReminder != null}" th:href="@{/reminders}" class="btn btn-secondary btn-sm">Cancel Edit</a>
+            </div>
+
+            <form th:action="${editingReminder != null} ? @{/reminders/{id}/update(id=${editingReminder.id})} : @{/reminders/add}" method="post">
+                <div class="grid-3" style="margin-bottom:0;">
+                    <div class="form-group">
+                        <label>Medicine Name</label>
+                        <input type="text" name="medicineName" class="form-control"
+                               th:value="${editingReminder != null} ? ${editingReminder.medicineName} : ''"
+                               placeholder="e.g., Metformin 500mg" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Dosage</label>
+                        <input type="text" name="dosage" class="form-control"
+                               th:value="${editingReminder != null} ? ${editingReminder.dosage} : ''"
+                               placeholder="e.g., 1 tablet" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Frequency</label>
+                        <select name="frequency" class="form-control" required>
+                            <option value="Once Daily" th:selected="${editingReminder != null and editingReminder.frequency == 'Once Daily'}">Once Daily</option>
+                            <option value="Twice Daily" th:selected="${editingReminder != null and editingReminder.frequency == 'Twice Daily'}">Twice Daily</option>
+                            <option value="Three Times Daily" th:selected="${editingReminder != null and editingReminder.frequency == 'Three Times Daily'}">Three Times Daily</option>
+                            <option value="As Needed" th:selected="${editingReminder != null and editingReminder.frequency == 'As Needed'}">As Needed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Reminder Time(s)</label>
+                        <input type="text" name="reminderTimes" class="form-control"
+                               th:value="${editingReminder != null} ? ${editingReminder.reminderTimes} : ''"
+                               placeholder="e.g., 08:00 AM, 08:00 PM" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Meal Instruction</label>
+                        <select name="mealInstruction" class="form-control" required>
+                            <option value="Before meals" th:selected="${editingReminder != null and editingReminder.mealInstruction == 'Before meals'}">Before meals</option>
+                            <option value="After meals" th:selected="${editingReminder != null and editingReminder.mealInstruction == 'After meals'}">After meals</option>
+                            <option value="With food" th:selected="${editingReminder != null and editingReminder.mealInstruction == 'With food'}">With food</option>
+                            <option value="As directed" th:selected="${editingReminder != null and editingReminder.mealInstruction == 'As directed'}">As directed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" name="duration" class="form-control"
+                               th:value="${editingReminder != null} ? ${editingReminder.duration} : ''"
+                               placeholder="e.g., 30 days" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                        th:text="${editingReminder != null} ? 'Save Changes' : 'Add Reminder'">Add Reminder</button>
+            </form>
+        </div>
+
+        <!-- Filter & Reminder List -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">My Medicine Reminders</h2>
+                <div style="display:flex; gap:8px;">
+                    <a th:href="@{/reminders(filter='All')}" class="btn btn-sm"
+                       th:classappend="${filter == 'All'} ? 'btn-primary' : 'btn-secondary'">All</a>
+                    <a th:href="@{/reminders(filter='Pending')}" class="btn btn-sm"
+                       th:classappend="${filter == 'Pending'} ? 'btn-primary' : 'btn-secondary'">Active (Pending)</a>
+                    <a th:href="@{/reminders(filter='Taken')}" class="btn btn-sm"
+                       th:classappend="${filter == 'Taken'} ? 'btn-primary' : 'btn-secondary'">Completed (Taken)</a>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(reminders)}" style="color:var(--muted); font-size:14px;">
+                No reminders found for the selected filter.
+            </div>
+            <div th:unless="${#lists.isEmpty(reminders)}" class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Medicine &amp; Dosage</th>
+                        <th>Schedule</th>
+                        <th>Meal Instruction</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="rem : ${reminders}">
+                        <td>
+                            <strong th:text="${rem.medicineName}">Med</strong><br>
+                            <small style="color:var(--muted);" th:text="${rem.dosage} + ' • ' + ${rem.frequency}">Dosage</small>
+                        </td>
+                        <td th:text="${rem.reminderTimes}">08:00 AM</td>
+                        <td th:text="${rem.mealInstruction}">After meals</td>
+                        <td th:text="${rem.duration}">30 days</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${rem.status == 'Taken'} ? 'badge-green' : 'badge-amber'"
+                                  th:text="${rem.status}">Pending</span>
+                        </td>
+                        <td style="white-space:nowrap;">
+                            <form th:if="${rem.status == 'Pending'}" th:action="@{/reminders/{id}/taken(id=${rem.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-primary btn-sm">Mark Taken</button>
+                            </form>
+                            <form th:if="${rem.status == 'Taken'}" th:action="@{/reminders/{id}/pending(id=${rem.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-secondary btn-sm">Mark Pending</button>
+                            </form>
+                            <a th:href="@{/reminders(editId=${rem.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form th:action="@{/reminders/{id}/delete(id=${rem.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

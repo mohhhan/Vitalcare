@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Orders | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1>Auto Medicine Booking &amp; Orders</h1>
+                <p>Chronic care monthly auto-refill plans and demonstration pharmacy cart.</p>
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>Academic Demonstration Notice:</strong> This module simulates medicine ordering and subscription workflows using Java and MySQL.
+            No real medicines are sold, no payment is collected, and no physical delivery is scheduled.
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <!-- Chronic Care Plan -->
+        <div class="card" style="background:linear-gradient(135deg, #f0fdfa, #ecfdf5); border-color:#99f6e4;">
+            <div class="card-header">
+                <div>
+                    <span class="badge badge-teal">Monthly Auto-Refill • 20% Demo Discount</span>
+                    <h2 class="card-title" style="margin-top:6px;">Chronic Care Medicine Plan</h2>
+                </div>
+                <span th:if="${hasActiveSubscription}" class="badge badge-green">Active Subscriber (20% Off Applied)</span>
+            </div>
+            <p style="font-size:14px; color:var(--slate); margin-bottom:14px;">
+                Tailored monthly auto-refill plans for <strong>Diabetes, Blood Pressure, and Thyroid</strong> care with scheduled doorstep delivery simulation and a 20% demonstration discount on all cart orders.
+            </p>
+            <form th:action="@{/orders/subscribe}" method="post" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                <input type="hidden" name="planName" value="Chronic Care Monthly Auto-Refill">
+                <select name="conditionFocus" class="form-control" style="max-width:280px;" required>
+                    <option value="Diabetes Care Plan">Diabetes Care Plan</option>
+                    <option value="Blood Pressure Care Plan">Blood Pressure Care Plan</option>
+                    <option value="Thyroid Care Plan">Thyroid Care Plan</option>
+                    <option value="Combined Diabetes + BP + Thyroid">Combined Diabetes + BP + Thyroid</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Subscribe to Plan</button>
+            </form>
+        </div>
+
+        <!-- Medicine Catalog -->
+        <div class="grid-3">
+            <div class="card" style="margin-bottom:0;" th:each="med : ${medicines}">
+                <span class="badge badge-teal" th:text="${med.category}">Category</span>
+                <h3 style="font-size:17px; margin:8px 0 4px;" th:text="${med.name}">Metformin 500mg</h3>
+                <p style="font-size:13px; color:var(--muted);" th:text="${med.packDescription} + ' • ' + ${med.manufacturer}">Strip of 15 • Cipla</p>
+                <div style="font-size:20px; font-weight:700; color:var(--navy); margin:12px 0;">
+                    ₹<span th:text="${med.price}">42.00</span>
+                </div>
+                <form th:action="@{/orders/cart/add}" method="post">
+                    <input type="hidden" name="medicineId" th:value="${med.id}">
+                    <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Cart</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cart & Order Summary -->
+        <div class="card" style="margin-top:22px;">
+            <div class="card-header">
+                <h2 class="card-title">Medicine Cart &amp; Order Summary</h2>
+            </div>
+
+            <div th:if="${#lists.isEmpty(orderSummary.items)}" style="color:var(--muted); font-size:14px;">
+                Your cart is empty. Add medicines from the catalog above.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(orderSummary.items)}">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>Medicine</th><th>Unit Price</th><th>Quantity</th><th>Line Total</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${orderSummary.items}">
+                            <td th:text="${item.medicine.name}">Med</td>
+                            <td>₹<span th:text="${item.medicine.price}">42.00</span></td>
+                            <td>
+                                <form th:action="@{/orders/cart/decrease}" method="post" class="inline-form">
+                                    <input type="hidden" name="medicineId" th:value="${item.medicine.id}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">-</button>
+                                </form>
+                                <strong style="padding:0 10px;" th:text="${item.quantity}">1</strong>
+                                <form th:action="@{/orders/cart/add}" method="post" class="inline-form">
+                                    <input type="hidden" name="medicineId" th:value="${item.medicine.id}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">+</button>
+                                </form>
+                            </td>
+                            <td>₹<span th:text="${item.lineTotal}">42.00</span></td>
+                            <td>
+                                <form th:action="@{/orders/cart/remove}" method="post" class="inline-form">
+                                    <input type="hidden" name="medicineId" th:value="${item.medicine.id}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top:16px; text-align:right; font-size:15px;">
+                    <div>Subtotal: <strong>₹<span th:text="${orderSummary.subtotal}">0.00</span></strong></div>
+                    <div style="color:var(--accent-green);">
+                        Chronic Care Discount (20%): <strong>- ₹<span th:text="${orderSummary.discount}">0.00</span></strong>
+                    </div>
+                    <div style="font-size:19px; margin-top:6px;">
+                        Final Total: <strong>₹<span th:text="${orderSummary.finalTotal}">0.00</span></strong>
+                    </div>
+                    <form th:action="@{/orders/place}" method="post" style="margin-top:14px;">
+                        <button type="submit" class="btn btn-primary">Place Demonstration Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order History -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Order History</h2>
+            </div>
+            <div th:if="${#lists.isEmpty(orderHistory)}" style="color:var(--muted); font-size:14px;">
+                No orders placed yet.
+            </div>
+            <div th:unless="${#lists.isEmpty(orderHistory)}" class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Order ID</th><th>Items</th><th>Subtotal</th><th>Discount</th><th>Final Total</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ord : ${orderHistory}">
+                        <td><strong th:text="${ord.orderCode}">VC-ORD</strong></td>
+                        <td>
+                            <div th:each="it : ${ord.items}" th:text="${it.medicineName} + ' × ' + ${it.quantity}"></div>
+                        </td>
+                        <td>₹<span th:text="${ord.subtotal}"></span></td>
+                        <td>₹<span th:text="${ord.discount}"></span></td>
+                        <td><strong>₹<span th:text="${ord.finalTotal}"></span></strong></td>
+                        <td><span class="badge badge-green" th:text="${ord.orderStatus}">Confirmed</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Prescriptions | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1>QR Digital Prescriptions</h1>
+                <p>Create digital prescriptions with real ZXing QR codes, download PNGs, and verify scanned codes.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="grid-2">
+            <!-- Create Prescription Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Create New Digital Prescription</h2>
+                </div>
+                <form th:action="@{/prescriptions/create}" method="post">
+                    <div class="form-group">
+                        <label>Patient Name</label>
+                        <input type="text" class="form-control" th:value="${patient.fullName}" readonly style="background:#f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor Name</label>
+                        <input type="text" name="doctorName" class="form-control" placeholder="e.g., Dr. Sneha Kapoor" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Diagnosis</label>
+                        <input type="text" name="diagnosis" class="form-control" placeholder="e.g., Mild Hypertension" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Medicines (one per line)</label>
+                        <textarea name="medicines" rows="3" class="form-control" placeholder="Amlodipine 5mg - 1 tab morning&#10;Atorvastatin 10mg - 1 tab night" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Prescription Notes</label>
+                        <textarea name="prescriptionNotes" rows="2" class="form-control" placeholder="Follow up after 30 days"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Prescription Date</label>
+                        <input type="date" name="prescriptionDate" class="form-control" th:value="${todayDate}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Generate QR Prescription</button>
+                </form>
+            </div>
+
+            <!-- QR Scanner / Verification -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Scan &amp; Verify QR Prescription</h2>
+                </div>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+                    Upload a downloaded VitalCare QR PNG image to decode it with Java ZXing, or enter a QR token directly.
+                    Only prescriptions belonging to your account can be accessed.
+                </p>
+
+                <form th:action="@{/prescriptions/scan-image}" method="post" enctype="multipart/form-data" style="margin-bottom:18px;">
+                    <div class="form-group">
+                        <label>Upload QR Code Image (PNG / JPG)</label>
+                        <input type="file" name="qrFile" accept="image/*" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Decode &amp; Verify QR Image</button>
+                </form>
+
+                <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+                <form th:action="@{/prescriptions/scan-token}" method="post">
+                    <div class="form-group">
+                        <label>Or Enter Scanned QR Token / Payload</label>
+                        <input type="text" name="qrToken" class="form-control" placeholder="e.g., VC-RX-1A2B3C4D" required>
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-sm">Verify Token</button>
+                </form>
+
+                <div th:if="${verifiedPrescription != null}" class="alert alert-success" style="margin-top:16px;">
+                    <strong>Verified Prescription (<span th:text="${verifiedPrescription.qrCodeToken}"></span>)</strong><br>
+                    Doctor: <span th:text="${verifiedPrescription.doctorName}"></span><br>
+                    Diagnosis: <span th:text="${verifiedPrescription.diagnosis}"></span><br>
+                    Date: <span th:text="${verifiedPrescription.prescriptionDate}"></span><br>
+                    Medicines: <pre style="font-family:inherit; white-space:pre-wrap; margin-top:4px;" th:text="${verifiedPrescription.medicines}"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Prescriptions -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">My Saved Prescriptions</h2>
+            </div>
+            <div th:if="${#lists.isEmpty(prescriptions)}" style="color:var(--muted); font-size:14px;">
+                No prescriptions saved yet. Create one above to generate your first QR code.
+            </div>
+            <div th:unless="${#lists.isEmpty(prescriptions)}" class="grid-2" style="margin-bottom:0;">
+                <div class="card" style="margin-bottom:0; background:#f8fafc;" th:each="rx : ${prescriptions}">
+                    <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap;">
+                        <img class="qr-preview" th:src="'data:image/png;base64,' + ${rx.qrCodeBase64}" alt="Prescription QR Code">
+                        <div style="flex:1; min-width:180px;">
+                            <span class="badge badge-teal" th:text="${rx.qrCodeToken}">VC-RX</span>
+                            <h3 style="font-size:16px; margin:6px 0 4px;" th:text="${rx.diagnosis}">Diagnosis</h3>
+                            <p style="font-size:13px; color:var(--slate);"><strong>Doctor:</strong> <span th:text="${rx.doctorName}"></span></p>
+                            <p style="font-size:13px; color:var(--slate);"><strong>Date:</strong> <span th:text="${rx.prescriptionDate}"></span></p>
+                            <p style="font-size:13px; color:var(--slate); margin-top:6px;"><strong>Medicines:</strong></p>
+                            <pre style="font-family:inherit; font-size:13px; white-space:pre-wrap; color:var(--navy);" th:text="${rx.medicines}"></pre>
+                            <p th:if="${rx.prescriptionNotes != null and !rx.prescriptionNotes.isBlank()}"
+                               style="font-size:12px; color:var(--muted); margin-top:6px;">
+                                Notes: <span th:text="${rx.prescriptionNotes}"></span>
+                            </p>
+                            <div style="margin-top:10px;">
+                                <a th:href="@{/prescriptions/{id}/qr/download(id=${rx.id})}" class="btn btn-primary btn-sm">Download QR PNG</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

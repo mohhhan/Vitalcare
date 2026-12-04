@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar(activePage)">
+    <div class="brand">
+        <div class="brand-icon">V+</div>
+        <div class="brand-text">
+            <h2>VitalCare</h2>
+            <span>Smart Healthcare</span>
+        </div>
+    </div>
+
+    <ul class="nav-links">
+        <li><a th:href="@{/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active' : ''">Dashboard</a></li>
+        <li><a th:href="@{/doctors}" th:classappend="${activePage == 'doctors'} ? 'active' : ''">Doctor Consultation</a></li>
+        <li><a th:href="@{/prescriptions}" th:classappend="${activePage == 'prescriptions'} ? 'active' : ''">QR Prescriptions</a></li>
+        <li><a th:href="@{/reminders}" th:classappend="${activePage == 'reminders'} ? 'active' : ''">Medicine Reminders</a></li>
+        <li><a th:href="@{/orders}" th:classappend="${activePage == 'orders'} ? 'active' : ''">Medicine Orders</a></li>
+        <li><a th:href="@{/profile}" th:classappend="${activePage == 'profile'} ? 'active' : ''">My Health Profile</a></li>
+    </ul>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="nav-logout-btn">Logout</button>
+    </form>
+</aside>
+</body>
+</html>

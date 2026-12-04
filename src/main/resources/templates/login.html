@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <div class="brand" style="border-bottom:none; padding:0 0 18px 0; margin-bottom:10px;">
+        <div class="brand-icon">V+</div>
+        <div class="brand-text">
+            <h2>VitalCare</h2>
+            <span>Smart Healthcare Management System</span>
+        </div>
+    </div>
+
+    <h1 style="font-size:22px; margin-bottom:6px;">Patient Sign In</h1>
+    <p style="color:var(--muted); font-size:14px; margin-bottom:20px;">Access your appointments, QR prescriptions, and medicine reminders.</p>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/login}" th:object="${loginDto}" method="post">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" th:field="*{email}" class="form-control" placeholder="patient@example.com" required>
+            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" th:field="*{password}" class="form-control" placeholder="Enter your password" required>
+            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Sign In</button>
+    </form>
+
+    <p style="text-align:center; font-size:14px; margin-top:18px; color:var(--slate);">
+        New to VitalCare? <a th:href="@{/register}" style="font-weight:600;">Create Patient Account</a>
+    </p>
+</div>
+</body>
+</html>

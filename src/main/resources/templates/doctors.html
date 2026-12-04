@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Consultation | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1>Doctor Consultation</h1>
+                <p>Browse specialists, schedule an appointment, or launch a demonstration video room.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <!-- Doctor Directory -->
+        <div class="grid-2">
+            <div class="card doctor-card" th:each="doc : ${doctors}">
+                <div class="doctor-header">
+                    <div class="doctor-avatar" th:text="${doc.avatarInitials}">DR</div>
+                    <div style="flex:1;">
+                        <h3 style="font-size:17px;" th:text="${doc.fullName}">Dr. Name</h3>
+                        <p style="font-size:13px; color:var(--primary-dark); font-weight:600;" th:text="${doc.specialization}">Cardiologist</p>
+                    </div>
+                    <span class="badge"
+                          th:classappend="${doc.availabilityStatus == 'Online'} ? 'badge-green' : 'badge-amber'"
+                          th:text="${doc.availabilityStatus}">Online</span>
+                </div>
+                <div style="font-size:13px; color:var(--slate); display:flex; gap:18px;">
+                    <span>Experience: <strong th:text="${doc.experienceYears} + ' years'">12 years</strong></span>
+                    <span>Rating: <strong th:text="${doc.rating} + ' / 5.0'">4.9 / 5.0</strong></span>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:4px;">
+                    <a th:href="@{/doctors(selectedDoctorId=${doc.id})}" class="btn btn-primary btn-sm">Schedule Appointment</a>
+                    <a th:href="@{/doctors/video/{id}(id=${doc.id})}" class="btn btn-secondary btn-sm">Consult Now (Demo)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Appointment Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Book New Appointment</h2>
+            </div>
+            <form th:action="@{/doctors/book}" method="post">
+                <div class="grid-3" style="margin-bottom:0;">
+                    <div class="form-group">
+                        <label>Select Doctor</label>
+                        <select name="doctorId" class="form-control" required>
+                            <option value="">-- Choose Specialist --</option>
+                            <option th:each="doc : ${doctors}"
+                                    th:value="${doc.id}"
+                                    th:selected="${selectedDoctorId != null and selectedDoctorId == doc.id}"
+                                    th:text="${doc.fullName} + ' (' + ${doc.specialization} + ')'">Doctor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Appointment Date</label>
+                        <input type="date" name="appointmentDate" class="form-control" th:min="${todayDate}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Time Slot</label>
+                        <select name="appointmentTime" class="form-control" required>
+                            <option value="09:30 AM">09:30 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="02:30 PM">02:30 PM</option>
+                            <option value="04:30 PM">04:30 PM</option>
+                            <option value="06:00 PM">06:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Consultation Notes (Optional)</label>
+                    <input type="text" name="consultationNotes" class="form-control" placeholder="Briefly describe your symptoms or reason for visit">
+                </div>
+                <button type="submit" class="btn btn-primary">Confirm Appointment</button>
+            </form>
+        </div>
+
+        <!-- Patient's Appointments -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">My Scheduled Appointments</h2>
+            </div>
+            <div th:if="${#lists.isEmpty(appointments)}" style="color:var(--muted); font-size:14px;">
+                You have no appointments booked yet.
+            </div>
+            <div th:unless="${#lists.isEmpty(appointments)}" class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="appt : ${appointments}">
+                        <td th:text="${appt.doctor.fullName}">Dr. Name</td>
+                        <td th:text="${appt.doctor.specialization}">Spec</td>
+                        <td th:text="${appt.appointmentDate}">2026-12-10</td>
+                        <td th:text="${appt.appointmentTime}">11:00 AM</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${appt.status == 'Scheduled'} ? 'badge-green' : 'badge-red'"
+                                  th:text="${appt.status}">Scheduled</span>
+                        </td>
+                        <td>
+                            <form th:if="${appt.status == 'Scheduled'}"
+                                  th:action="@{/doctors/appointments/{id}/cancel(id=${appt.id})}"
+                                  method="post" class="inline-form">
+                                <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                            </form>
+                            <span th:unless="${appt.status == 'Scheduled'}" style="color:var(--muted); font-size:12px;">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

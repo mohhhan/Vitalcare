@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card" style="text-align:center;">
+    <div class="brand-icon" style="margin:0 auto 14px;">!</div>
+    <h1 style="font-size:22px; margin-bottom:8px;" th:text="${errorTitle != null} ? ${errorTitle} : 'Something went wrong'">Error</h1>
+    <p style="color:var(--muted); font-size:14px; margin-bottom:20px;"
+       th:text="${errorMessage != null} ? ${errorMessage} : 'The requested action could not be completed.'"></p>
+    <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+</body>
+</html>

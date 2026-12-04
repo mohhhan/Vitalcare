@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Health Profile | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1>My Health Profile</h1>
+                <p>View your personal health metrics and update your patient details in MySQL.</p>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <!-- Health Summary Metrics -->
+        <div class="grid-4">
+            <div class="stat-card">
+                <div class="stat-label">Total Prescriptions</div>
+                <div class="stat-value" th:text="${healthSummary.totalPrescriptions}">0</div>
+                <span class="stat-note">From Database</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Reminders</div>
+                <div class="stat-value" th:text="${healthSummary.activeReminders}">0</div>
+                <span class="stat-note">Pending Doses</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Consultations</div>
+                <div class="stat-value" th:text="${healthSummary.consultationsThisYear}">0</div>
+                <span class="stat-note">Booked Appointments</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Health Score</div>
+                <div class="stat-value" th:text="${healthSummary.healthScore} + '/100'">82/100</div>
+                <span class="stat-note">Demo Metric • Orders: <span th:text="${healthSummary.medicinesOrdered}">0</span></span>
+            </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Edit Personal Information</h2>
+                <span class="badge badge-teal" th:text="${patient.email}">email@example.com</span>
+            </div>
+
+            <form th:action="@{/profile/update}" th:object="${profileUpdateDto}" method="post">
+                <div class="grid-2" style="margin-bottom:0;">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" th:field="*{age}" class="form-control" min="1" max="120" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select th:field="*{gender}" class="form-control" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select th:field="*{bloodGroup}" class="form-control" required>
+                            <option value="A+">A+</option><option value="A-">A-</option>
+                            <option value="B+">B+</option><option value="B-">B-</option>
+                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                            <option value="O+">O+</option><option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="text" th:field="*{mobileNumber}" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Medical Conditions</label>
+                        <input type="text" th:field="*{medicalConditions}" class="form-control" placeholder="e.g., Diabetes, Blood Pressure">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:8px;">Save Profile Changes</button>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

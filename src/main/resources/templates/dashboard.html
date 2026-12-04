@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | VitalCare</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage})}"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <div>
+                <h1 th:text="${greeting} + ', ' + ${patient.fullName} + '!'">Good Morning, Patient!</h1>
+                <p>Here is your personal health overview and upcoming care schedule.</p>
+            </div>
+            <div class="patient-chip">
+                <div class="avatar" th:text="${patient.initials}">PT</div>
+                <div>
+                    <div style="font-weight:600; font-size:14px;" th:text="${patient.fullName}">Patient</div>
+                    <div style="font-size:12px; color:var(--muted);" th:text="'Blood Group: ' + ${patient.bloodGroup}">O+</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Overview Cards -->
+        <div class="grid-4">
+            <div class="stat-card">
+                <div class="stat-label">Heart Rate</div>
+                <div class="stat-value">72 bpm</div>
+                <span class="stat-note">Sample Reading</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Blood Pressure</div>
+                <div class="stat-value">120/80 mmHg</div>
+                <span class="stat-note">Sample Reading</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Blood Sugar</div>
+                <div class="stat-value">98 mg/dL</div>
+                <span class="stat-note">Sample Reading</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Body Temperature</div>
+                <div class="stat-value">98.6°F</div>
+                <span class="stat-note">Sample Reading</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="quick-actions">
+                <a th:href="@{/doctors}" class="quick-action-btn">Video Consultation</a>
+                <a th:href="@{/prescriptions}" class="quick-action-btn">View Prescriptions</a>
+                <a th:href="@{/reminders}" class="quick-action-btn">Set Medicine Reminder</a>
+                <a th:href="@{/orders}" class="quick-action-btn">Order Medicines</a>
+            </div>
+        </div>
+
+        <!-- Active Medical Conditions -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Active Medical Conditions</h2>
+                <a th:href="@{/profile}" class="btn btn-secondary btn-sm">Update in Profile</a>
+            </div>
+            <p style="font-size:15px; color:var(--slate);" th:text="${patient.medicalConditions}">None reported</p>
+        </div>
+
+        <div class="grid-2">
+            <!-- Upcoming Appointments -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Upcoming Appointments</h2>
+                    <a th:href="@{/doctors}" class="btn btn-primary btn-sm">Book New</a>
+                </div>
+                <div th:if="${#lists.isEmpty(appointments)}" style="color:var(--muted); font-size:14px;">
+                    No appointments scheduled yet. Click "Book New" to consult a specialist.
+                </div>
+                <div th:unless="${#lists.isEmpty(appointments)}" class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>Doctor</th><th>Date & Time</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="appt : ${appointments}">
+                            <td>
+                                <strong th:text="${appt.doctor.fullName}">Dr. Name</strong><br>
+                                <small style="color:var(--muted);" th:text="${appt.doctor.specialization}">Spec</small>
+                            </td>
+                            <td th:text="${appt.appointmentDate} + ' | ' + ${appt.appointmentTime}">Date</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${appt.status == 'Scheduled'} ? 'badge-green' : 'badge-red'"
+                                      th:text="${appt.status}">Scheduled</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Today's Medicines -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Today's Medicines</h2>
+                    <a th:href="@{/reminders}" class="btn btn-secondary btn-sm">Manage Reminders</a>
+                </div>
+                <div th:if="${#lists.isEmpty(reminders)}" style="color:var(--muted); font-size:14px;">
+                    No medicine reminders configured yet.
+                </div>
+                <div th:unless="${#lists.isEmpty(reminders)}" class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>Medicine</th><th>Schedule</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="rem : ${reminders}">
+                            <td>
+                                <strong th:text="${rem.medicineName}">Med</strong>
+                                (<span th:text="${rem.dosage}">500mg</span>)<br>
+                                <small style="color:var(--muted);" th:text="${rem.mealInstruction}">After meals</small>
+                            </td>
+                            <td th:text="${rem.reminderTimes}">08:00 AM</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${rem.status == 'Taken'} ? 'badge-green' : 'badge-amber'"
+                                      th:text="${rem.status}">Pending</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
